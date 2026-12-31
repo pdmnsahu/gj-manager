@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#C0143C">
+<title>Gupta Jewellers - Shop Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23C0143C'/%3E%3C/svg%3E">
+<style>
+:root{
+  --brand:#C0143C; --brand-d:#9F0F30; --brand-soft:#FDE8EE;
+  --bg:#F8F9FB; --card:#FFFFFF; --text:#0F172A; --muted:#64748B;
+  --border:#E2E8F0; --green:#15803D; --green-bg:#DCFCE7;
+  --amber:#B45309; --amber-bg:#FEF3C7; --blue:#1D4ED8; --blue-bg:#DBEAFE;
+  --red:#B91C1C; --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"DM Sans",Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+
+/* Top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:9px;flex:0 0 36px}
+.brand b{font-size:16px;letter-spacing:.3px;color:var(--brand)}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.datebox{color:var(--muted);font-weight:600;font-size:12px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto}
+.tabbtn{background:none;border:0;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabbtn:hover{color:var(--text)}
+.tabbtn.active{color:var(--brand);border-bottom-color:var(--brand)}
+
+/* Layout */
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+h2{font-size:15px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.stat .l{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:20px;font-weight:700;margin-top:5px}
+.stat .v.brand{color:var(--brand)}
+.stat .s{color:var(--muted);font-size:12px;margin-top:3px}
+.quickbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+.quickbar .btn{padding:14px 12px;text-align:center}
+
+/* Forms */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
+input,select{font:inherit;padding:10px 11px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);min-width:0;font-size:14px}
+label input,label select{width:100%;color:var(--text);font-weight:400;font-size:14px}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+.toolbar{display:flex;gap:10px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:220px}
+.pick{padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-top:4px;cursor:pointer;background:#fff}
+.pick:hover{background:var(--brand-soft)}
+.preview{margin-top:12px;padding:10px 12px;background:var(--brand-soft);color:var(--brand);border-radius:8px;font-weight:600;min-height:20px}
+.saved{color:var(--green);font-size:12px;font-weight:600;margin-right:auto}
+
+/* Buttons */
+.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px;white-space:nowrap;font-family:inherit}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--bg)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #FECACA;padding:5px 10px;font-size:12px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Tables */
+.tablewrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:auto;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;background:#fff}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.muted{color:var(--muted)}
+.pos{color:var(--red);font-weight:600}
+.neg{color:var(--green);font-weight:600}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--green-bg);color:var(--green)}
+.pill.low{background:var(--amber-bg);color:var(--amber)}
+.pill.out{background:#FEE2E2;color:var(--red)}
+.pill.metal{background:var(--blue-bg);color:var(--blue)}
+.totals{display:flex;justify-content:flex-end;gap:24px;margin-top:14px;flex-wrap:wrap}
+.totals div{text-align:right}
+.totals .big{font-size:20px;font-weight:700;color:var(--brand)}
+.bill-lines td input{width:100%}
+.periods{display:flex;gap:6px;flex-wrap:wrap}
+.summaryline{background:var(--brand-soft);color:var(--brand);font-weight:600;padding:8px 12px;border-radius:8px;margin-bottom:14px;font-size:13px}
+
+/* Modal & toast */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:12px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 14px;font-size:18px}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:60}
+.toast.show{display:block}
+
+@media(max-width:700px){.two{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}main{padding:16px 12px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 512 512" role="img" aria-label="Gupta Jewellers logo">
+        <rect width="512" height="512" rx="112" fill="#C0143C"/>
+        <circle cx="256" cy="256" r="178" fill="#FFFFFF"/>
+        <circle cx="256" cy="256" r="150" fill="none" stroke="#C0143C" stroke-width="8" stroke-dasharray="2 18" stroke-linecap="round"/>
+        <text x="256" y="302" text-anchor="middle" font-size="170" font-weight="700" fill="#C0143C" font-family="Georgia,serif">GJ</text>
+      </svg>
+      <div><b>GUPTA</b><small>Jewellers · Shop Manager</small></div>
+    </div>
+    <div class="datebox" id="todayBox"></div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tabbtn" data-p="dashboard" onclick="render('dashboard')">Dashboard</button>
+    <button class="tabbtn" data-p="sales" onclick="render('sales')">New Sale</button>
+    <button class="tabbtn" data-p="bills" onclick="render('bills')">Bills</button>
+    <button class="tabbtn" data-p="inventory" onclick="render('inventory')">Stock</button>
+    <button class="tabbtn" data-p="purchases" onclick="render('purchases')">Purchases</button>
+    <button class="tabbtn" data-p="suppliers" onclick="render('suppliers')">Suppliers</button>
+    <button class="tabbtn" data-p="customers" onclick="render('customers')">Customers</button>
+    <button class="tabbtn" data-p="balances" onclick="render('balances')">Balances</button>
+    <button class="tabbtn" data-p="reports" onclick="render('reports')">Reports</button>
+    <button class="tabbtn" data-p="backup" onclick="render('backup')">Backup</button>
+  </nav>
+
+  <section id="view"></section>
+</main>
+
+<div class="modal-bg" id="modal"><div class="modal" id="modalBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Constants & storage ---------- */
+// Storage key kept from the previous version so existing shop data still loads.
+const KEY = "shreeAlankarV1";
+const LOW = 2;                                    // low-stock threshold (pieces)
+const METALS = { Gold:["24K","22K","18K"], Silver:[] };
+const defaults = { items:[], customers:[], bills:[], purchases:[], payments:[], suppliers:[], ledger:[], rates:[], nextBill:101, nextSku:1,
+  shop:{ name:"Gupta Jewellers", address:"", phones:"", gstin:"", gstRate:3 } };
+let db = { ...structuredClone(defaults), ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) };
+db.items.forEach(i=>{ if(i.metal==="Silver") i.purity=""; });
+db.purchases.forEach(p=>{ if(p.metal==="Silver") p.purity=""; });
+db.shop = { ...structuredClone(defaults.shop), ...(db.shop||{}) };
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2,10);
+const num = n => Number(n) || 0;
+const rd2 = n => Math.round(num(n) * 100) / 100;
+const rd3 = n => Math.round(num(n) * 1000) / 1000;
+const inr = n => "₹" + Math.round(num(n)).toLocaleString("en-IN");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const localISO = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const today = () => localISO(new Date());
+const fmtDate = d => d ? new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) : "—";
+function itemPrice(it){
+  const r = latestRate(rateKeyFor(it.metal, it.purity));
+  if(!r) return null;
+  return num(it.weight) * r;
+}
+const itemValue = it => { const p = itemPrice(it); return p==null ? 0 : num(it.pcs) * p; };
+const itemTotalWt = i => i.totalWt!=null ? num(i.totalWt) : rd3(num(i.weight)*num(i.pcs));
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+function openModal(html){ $("#modalBody").innerHTML = html; $("#modal").classList.add("show"); }
+function closeModal(){ $("#modal").classList.remove("show"); }
+$("#modal").addEventListener("click", e => { if(e.target.id==="modal") closeModal(); });
+$("#todayBox").textContent = "Today: " + fmtDate(today());
+
+/* ---------- Rates ---------- */
+function latestRate(key){
+  for(let i=db.rates.length-1;i>=0;i--) if(db.rates[i].key===key) return db.rates[i].rate;
+  return 0;
+}
+const latestRateDate = key => { const r=[...db.rates].reverse().find(x=>x.key===key); return r ? fmtDate(r.date) : "not set"; };
+const rate24 = () => latestRate("24K");
+const rateKeyFor = (metal,purity) => metal==="Silver" ? "Silver" : purity;
+const pl = (metal,purity) => purity ? `${metal} ${purity}` : metal;
+const RATE_KEYS = ["24K","22K","18K","Silver"];
+function saveRates(){
+  let changed = 0;
+  RATE_KEYS.forEach(k=>{
+    const v = num($("#r_"+k).value);
+    if(v>0 && v!==latestRate(k)){ db.rates.push({key:k, rate:v, date:today()}); changed++; }
+  });
+  if(!changed){ toast("No rate changes to save"); return; }
+  save(); render("dashboard"); toast("Rates saved");
+}
+
+/* ---------- Supplier ledger ---------- */
+const supplierDue = sid => rd3(db.ledger.filter(e=>e.supplierId===sid).reduce((s,e)=>s+e.amt,0));
+const supplierByName = n => db.suppliers.find(s=>s.name.toLowerCase()===n.trim().toLowerCase());
+
+/* ---------- Customer helpers ---------- */
+const customerBalance = cid => db.bills.filter(b=>b.customerId===cid).reduce((s,b)=>s+num(b.balance),0)
+  - db.payments.filter(p=>p.customerId===cid).reduce((s,p)=>s+num(p.amount),0);
+
+/* ---------- Views ---------- */
+const views = {};
+
+views.dashboard = () => {
+  const t = today();
+  const todayBills = db.bills.filter(b=>b.date===t);
+  const todaySales = todayBills.reduce((s,b)=>s+num(b.total),0);
+  const pieces = db.items.reduce((s,i)=>s+num(i.pcs),0);
+  const low = db.items.filter(i=>i.pcs<=LOW);
+  const dues = db.customers.reduce((s,c)=>s+Math.max(0,customerBalance(c.id)),0);
+  const owedG = rd3(db.suppliers.reduce((s,x)=>s+supplierDue(x.id),0));
+  return `
+  <div class="quickbar">
+    <button class="btn" data-go="sales">+ New Sale</button>
+    <button class="btn" onclick="editItem()">+ Add Item</button>
+    <button class="btn" data-go="purchases">Record Purchase</button>
+    <button class="btn" data-go="balances">Receive Payment</button>
+    <button class="btn ghost" data-go="reports">View Reports</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="l">Today's sales</div><div class="v brand">${inr(todaySales)}</div></div>
+    <div class="stat"><div class="l">Bills today</div><div class="v">${todayBills.length}</div></div>
+    <div class="stat"><div class="l">Pieces in stock</div><div class="v">${pieces}</div></div>
+    <div class="stat"><div class="l">Customer dues</div><div class="v">${inr(dues)}</div></div>
+    <div class="stat"><div class="l">Owed to suppliers</div><div class="v brand">${inr(owedG)}</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Today's rates (per gram)</h3>
+    <div class="grid">
+      ${RATE_KEYS.map(k=>`<label>${k==="Silver"?"Silver":k+" gold"} (₹)
+        <input id="r_${k}" type="number" min="0" step="1" value="${latestRate(k)||""}" placeholder="Not set">
+        <span class="muted" style="font-weight:400;font-size:11px">Last set: ${latestRateDate(k)}</span></label>`).join("")}
+    </div>
+    <div class="toolbar"><button class="btn" onclick="saveRates()">Save rates</button></div>
+  </div>
+
+  <div class="two">
+    <div class="card"><h3>Low-stock alerts</h3>
+      ${low.length ? `<table><thead><tr><th>Item No.</th><th>Item</th><th class="num">Pcs</th></tr></thead><tbody>
+      ${low.map(i=>`<tr><td class="mono">${esc(i.sku)}</td><td>${esc(i.name)}</td><td class="num">${i.pcs}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="muted">Nothing low. Good.</p>`}
+    </div>
+    <div class="card"><h3>Recent bills</h3>
+      ${db.bills.length ? `<table><tbody>${db.bills.slice(-5).reverse().map(b=>`
+        <tr><td class="mono">#${b.no}</td><td>${esc(b.customerName)}</td><td class="num">${inr(b.total)}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="muted">No bills yet.</p>`}
+    </div>
+  </div>`;
+};
+
+views.inventory = (q="") => {
+  const term = q.toLowerCase();
+  const rows = db.items.filter(i=>!term || [i.sku,i.name,i.metal].join(" ").toLowerCase().includes(term));
+  return `
+  <div class="head"><div><h1>Stock</h1><p class="sub">${db.items.length} item(s) in stock</p></div>
+    <button class="btn" onclick="editItem()">+ Add Item</button></div>
+  <div class="toolbar" style="margin-top:0"><input class="search" placeholder="Search item no., name or metal…" value="${esc(q)}" oninput="render('inventory',this.value)"></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Item No.</th><th>Item</th><th>Metal</th><th>Purity</th><th class="num">Weight (g)</th><th class="num">Pcs</th><th class="num">Total wt (g)</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${rows.length ? rows.map(i=>`<tr>
+      <td class="mono">${esc(i.sku)}</td><td><b>${esc(i.name)}</b></td>
+      <td><span class="pill metal">${esc(i.metal)}</span></td><td>${esc(i.purity)||"—"}</td>
+      <td class="num">${num(i.weight).toFixed(3)}</td><td class="num">${i.pcs}</td>
+      <td class="num">${itemTotalWt(i).toFixed(3)}</td>
+      <td>${i.pcs<=0?'<span class="pill out">Out</span>':i.pcs<=LOW?'<span class="pill low">Low</span>':'<span class="pill ok">In stock</span>'}</td>
+      <td><div class="actions"><button class="btn ghost sm" onclick="editItem('${i.id}')">Edit</button>
+        <button class="btn danger sm" onclick="delItem('${i.id}')">Delete</button></div></td></tr>`).join("")
+      : `<tr><td colspan="9" class="empty">No items found.</td></tr>`}</tbody>
+  </table></div>`;
+};
+
+views.sales = () => `
+  <div class="head"><div><h1>New Sale</h1><p class="sub">Enter the rate per gram and making % for each item. Amounts are calculated automatically.</p></div></div>
+  <div class="card">
+    <h3>Customer</h3>
+    <div class="grid">
+      <label style="grid-column:1/-1">Find existing customer<input id="cSearch" placeholder="Type a name or mobile number…" autocomplete="off" oninput="searchCustomers(this.value)"></label>
+      <div id="custResults" style="grid-column:1/-1"></div>
+      <label>Customer name<input id="cName" placeholder="Full name"></label>
+      <label>Mobile<input id="cMob" placeholder="10-digit number"></label>
+      <label>Address<input id="cAdd" placeholder="Area / city"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Items</h3>
+    <div class="tablewrap" style="margin:0"><table id="lines">
+      <thead><tr><th>Item</th><th class="num">Weight (g)</th><th class="num">Rate / g (₹)</th><th class="num">Pcs</th><th class="num">Metal value</th><th class="num">Making %</th><th class="num">Making ₹</th><th class="num">Line amount</th><th></th></tr></thead>
+      <tbody></tbody></table></div>
+    <div class="toolbar" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost sm" onclick="addLine()">+ Add item line</button></div>
+    <div class="grid" style="margin-top:14px">
+      <label>Stone / other charges (₹)<input id="stone" type="number" min="0" value="0" oninput="calcBalance()"></label>
+      <label>Hallmark charges (₹)<input id="hallmark" type="number" min="0" value="0" oninput="calcBalance()"></label>
+      <label>Advance / paid now (₹)<input id="paid" type="number" min="0" value="0" oninput="calcBalance()"></label>
+      <div class="muted" style="align-self:center">All bills are GST tax invoices.</div>
+    </div>
+    <div class="totals">
+      <div><div class="muted">Metal value</div><div id="metalTotal">₹0</div></div>
+      <div><div class="muted">Making charge</div><div id="makingTotal">₹0</div></div>
+      <div><div class="muted">Gold value + making</div><div id="goldTotal">₹0</div></div>
+      <div id="gstBox"><div class="muted">CGST + SGST</div><div id="gstTotal">₹0</div></div>
+      <div><div class="muted">Net payable</div><div class="big" id="netTotal">₹0</div></div>
+      <div><div class="muted">Balance due</div><div class="big" id="balance">₹0</div></div>
+    </div>
+    <div class="toolbar"><button class="btn" onclick="saveBill()">Save & Generate Bill</button></div>
+  </div>`;
+
+views.bills = (q="") => {
+  const term=q.toLowerCase();
+  const rows = db.bills.filter(b=>!term||(b.customerName+b.mobile+b.no).toLowerCase().includes(term)).slice().reverse();
+  return `
+  <div class="head"><div><h1>Bills</h1><p class="sub">All sales, newest first</p></div></div>
+  <div class="toolbar" style="margin-top:0"><input class="search" placeholder="Search bill no., name or mobile…" value="${esc(q)}" oninput="render('bills',this.value)"></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Bill #</th><th>Date</th><th>Customer</th><th>Mobile</th><th>Type</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Balance</th><th>Actions</th></tr></thead>
+    <tbody>${rows.length? rows.map(b=>`<tr>
+      <td class="mono">#${b.no}</td><td>${fmtDate(b.date)}</td><td>${esc(b.customerName)}</td><td>${esc(b.mobile)}</td><td>${b.gst?'<span class="pill metal">GST</span>':'Estimate'}</td>
+      <td class="num">${inr(b.total)}</td><td class="num">${inr(b.paid)}</td>
+      <td class="num">${num(b.balance)>0?`<span class="pill low">${inr(b.balance)}</span>`:"—"}</td>
+      <td><button class="btn ghost sm" onclick="viewBill(${b.no})">View</button></td></tr>`).join("")
+      : `<tr><td colspan="9" class="empty">No bills yet.</td></tr>`}</tbody></table></div>`;
+};
+
+views.purchases = () => `
+  <div class="head"><div><h1>Purchases</h1><p class="sub">Items bought from a supplier on credit. Adds to stock and to what you owe, in ₹.</p></div></div>
+  <div class="card">
+    <h3>New purchase</h3>
+    <div class="grid">
+      <label>Supplier<input id="pParty" placeholder="Type a new name or choose existing" autocomplete="off" oninput="suggest('supplier',this.value)"></label>
+      <div id="supResults" style="grid-column:1/-1"></div>
+      <label>Item code<input id="pCode" placeholder="Blank = automatic" autocomplete="off"></label>
+      <label>Item name<input id="pItem" placeholder="Type a new item or choose existing" autocomplete="off" oninput="suggest('item',this.value)"></label>
+      <div id="itemResults" style="grid-column:1/-1"></div>
+      <label>Metal<select id="pMetal" onchange="syncPurity(this,$('#pPurity'));purchasePreview()">${metalOpts("Gold")}</select></label>
+      <label>Purity<select id="pPurity" onchange="purchasePreview()">${purityOpts("Gold")}</select></label>
+      <label>Weight of one item (g)<input id="pWeight" type="number" step="0.001" min="0" oninput="purchasePreview()"></label>
+      <label>Number of pieces<input id="pPcs" type="number" min="1" value="1" oninput="purchasePreview()"></label>
+      <label>Purchase price per piece (₹)<input id="pPrice" type="number" step="0.01" min="0" oninput="purchasePreview()"></label>
+    </div>
+    <div class="preview" id="pPrev">Enter the details to see what you owe the supplier</div>
+    <div class="toolbar"><button class="btn" onclick="savePurchase()">Record Purchase</button></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Date</th><th>Code</th><th>Supplier</th><th>Item</th><th>Metal / purity</th><th class="num">Wt / pc (g)</th><th class="num">Pcs</th><th class="num">Price / pc</th><th class="num">Owed (₹)</th><th>Actions</th></tr></thead>
+    <tbody>${db.purchases.length? db.purchases.slice().reverse().map(p=>`<tr>
+      <td>${fmtDate(p.date)}</td><td class="mono">${esc(p.sku||"—")}</td><td>${esc(p.party)}</td><td>${esc(p.name)}</td><td>${esc(pl(p.metal,p.purity))}</td>
+      <td class="num">${num(p.wpc).toFixed(3)}</td><td class="num">${p.pcs}</td><td class="num">${inr(p.price)}</td><td class="num">${inr(p.amount)}</td>
+      <td><div class="actions"><button class="btn ghost sm" onclick="editPurchase('${p.id}')">Edit</button><button class="btn danger sm" onclick="deletePurchase('${p.id}')">Delete</button></div></td></tr>`).join("")
+      : `<tr><td colspan="10" class="empty">No purchases yet.</td></tr>`}</tbody></table></div>`;
+
+views.suppliers = () => {
+  const rows = db.suppliers.map(s=>({s,due:supplierDue(s.id)}));
+  return `
+  <div class="head"><div><h1>Suppliers</h1><p class="sub">What you owe each supplier, in ₹</p></div>
+    <button class="btn" onclick="editSupplier()">+ Add Supplier</button></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Supplier</th><th>Mobile</th><th class="num">Outstanding (₹)</th><th>Actions</th></tr></thead>
+    <tbody>${rows.length? rows.map(({s,due})=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.mobile||"—")}</td>
+      <td class="num">${due!==0?`<span class="${due>0?"pos":"neg"}">${inr(due)}</span>`:"—"}</td>
+      <td><div class="actions"><button class="btn sm" onclick="render('supplier','${s.id}')">Account</button>
+        <button class="btn ghost sm" onclick="editSupplier('${s.id}')">Edit</button></div></td></tr>`).join("")
+      : `<tr><td colspan="4" class="empty">No suppliers yet. They are added automatically on purchases.</td></tr>`}</tbody></table></div>`;
+};
+
+views.supplier = sid => {
+  const s = db.suppliers.find(x=>x.id===sid);
+  if(!s) return `<p class="muted">Supplier not found.</p>`;
+  const bal = supplierDue(sid);
+  let run = 0;
+  const entries = db.ledger.filter(e=>e.supplierId===sid).map(e=>(run=rd3(run+e.amt), {...e, run}));
+  return `
+  <div class="head"><div><button class="btn ghost sm" onclick="render('suppliers')">← Suppliers</button>
+    <h1 style="margin-top:10px">${esc(s.name)}</h1><p class="sub">${esc(s.mobile||"")} ${esc(s.address||"")}</p></div>
+    <div class="stat" style="min-width:220px"><div class="l">Outstanding</div>
+      <div class="v ${bal>0?"brand":""}">${inr(bal)}</div></div></div>
+  <div class="card"><h3>Cash payment</h3>
+    <div class="grid"><label>Amount paid (₹)<input id="cashAmt" type="number" min="0"></label></div>
+    <div class="toolbar"><button class="btn" onclick="saveCash('${sid}')">Record cash payment</button></div></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Date</th><th>Type</th><th>Details</th><th class="num">Amount (₹)</th><th class="num">Balance (₹)</th><th>Actions</th></tr></thead>
+    <tbody>${entries.length? entries.slice().reverse().map(e=>`<tr>
+      <td>${fmtDate(e.date)}</td><td><span class="pill ${e.type==="purchase"?"low":"ok"}">${e.type}</span></td>
+      <td>${esc(e.desc)}</td>
+      <td class="num ${e.amt>0?"pos":"neg"}">${e.amt>0?"+":""}${inr(e.amt)}</td>
+      <td class="num">${inr(e.run)}</td><td>${ledgerActions(e,sid)}</td></tr>`).join("")
+      : `<tr><td colspan="6" class="empty">No transactions yet.</td></tr>`}</tbody></table></div>`;
+};
+
+/* ---------- Reports ---------- */
+let rep = { period:"month", from:"", to:"" };
+const PERIOD_LABEL = { today:"Today", week:"This week", month:"This month", year:"This year", custom:"Selected range" };
+function periodRange(p){
+  const now=new Date(), t=localISO(now);
+  if(p==="today") return [t,t];
+  if(p==="week"){ const mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)); return [localISO(mon), t]; }
+  if(p==="month") return [localISO(new Date(now.getFullYear(), now.getMonth(), 1)), t];
+  if(p==="year") return [localISO(new Date(now.getFullYear(), 0, 1)), t];
+  return [rep.from || localISO(new Date(now.getFullYear(), now.getMonth(), 1)), rep.to || t];
+}
+function setPeriod(p){ rep.period=p; render("reports"); }
+function setRange(){
+  const f=$("#rFrom").value, t=$("#rTo").value;
+  if(!f || !t){ toast("Pick both dates"); return; }
+  if(f>t){ toast("The start date must be before the end date"); return; }
+  rep.from=f; rep.to=t; render("reports");
+}
+function reportBills(){
+  const [from,to]=periodRange(rep.period);
+  const bills=db.bills.filter(b=>b.date>=from && b.date<=to).slice().sort((a,b)=>b.no-a.no);
+  return {from,to,bills};
+}
+views.reports = () => {
+  const {from,to,bills}=reportBills();
+  const allLines=bills.flatMap(b=>b.lines||[]);
+  const sum=fn=>bills.reduce((s,b)=>s+fn(b),0);
+  const lineSum=(fn,f=()=>true)=>allLines.filter(f).reduce((s,l)=>s+fn(l),0);
+  const isGold=l=>l.metal!=="Silver", isSilver=l=>l.metal==="Silver";
+  const net=sum(b=>num(b.total)), cash=sum(b=>num(b.paid)), due=sum(b=>num(b.balance));
+  const metal=lineSum(l=>num(l.metalValue)), making=lineSum(l=>num(l.making));
+  const goldV=lineSum(l=>num(l.metalValue),isGold), silverV=lineSum(l=>num(l.metalValue),isSilver);
+  const stoneH=sum(b=>num(b.stone)+num(b.hallmark)), gst=sum(b=>num(b.cgst)+num(b.sgst));
+  const pcs=lineSum(l=>num(l.pcs)), wt=lineSum(l=>num(l.weight)*num(l.pcs));
+  const gstBills=bills.filter(b=>b.gst).length;
+  return `
+  <div class="head"><div><h1>Reports</h1><p class="sub">${PERIOD_LABEL[rep.period]}: ${fmtDate(from)} to ${fmtDate(to)}</p></div>
+    <div class="periods">${["today","week","month","year","custom"].map(p=>
+      `<button class="btn sm ${rep.period===p?"":"ghost"}" onclick="setPeriod('${p}')">${PERIOD_LABEL[p]}</button>`).join("")}</div></div>
+  ${rep.period==="custom" ? `<div class="card"><div class="grid">
+      <label>From<input type="date" id="rFrom" value="${rep.from||from}"></label>
+      <label>To<input type="date" id="rTo" value="${rep.to||to}"></label></div>
+      <div class="toolbar"><button class="btn sm" onclick="setRange()">Apply</button></div></div>` : ""}
+  <div class="stats">
+    <div class="stat"><div class="l">Bills</div><div class="v">${bills.length}</div><div class="s">${gstBills} with GST</div></div>
+    <div class="stat"><div class="l">Net sales</div><div class="v brand">${inr(net)}</div></div>
+    <div class="stat"><div class="l">Cash received</div><div class="v">${inr(cash)}</div></div>
+    <div class="stat"><div class="l">Balance due</div><div class="v">${inr(due)}</div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="l">Gold value</div><div class="v">${inr(goldV)}</div></div>
+    <div class="stat"><div class="l">Silver value</div><div class="v">${inr(silverV)}</div></div>
+    <div class="stat"><div class="l">Making charge</div><div class="v">${inr(making)}</div></div>
+    <div class="stat"><div class="l">Stone & hallmark</div><div class="v">${inr(stoneH)}</div></div>
+    <div class="stat"><div class="l">GST collected</div><div class="v">${inr(gst)}</div></div>
+    <div class="stat"><div class="l">Pieces / weight sold</div><div class="v">${pcs} pcs</div><div class="s">${wt.toFixed(3)} g</div></div>
+  </div>
+  <div class="toolbar" style="justify-content:flex-end;margin-top:0"><button class="btn ghost sm" onclick="exportReportCSV()">Export range (CSV)</button></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Bill #</th><th>Date</th><th>Customer</th><th>Type</th><th class="num">Net</th><th class="num">Paid</th><th class="num">Balance</th><th>Actions</th></tr></thead>
+    <tbody>${bills.length ? bills.map(b=>`<tr><td class="mono">#${b.no}</td><td>${fmtDate(b.date)}</td><td>${esc(b.customerName)}</td>
+      <td>${b.gst?'<span class="pill metal">GST</span>':'Estimate'}</td><td class="num">${inr(b.total)}</td>
+      <td class="num">${inr(b.paid)}</td><td class="num">${num(b.balance)>0?inr(b.balance):"—"}</td>
+      <td><button class="btn ghost sm" onclick="viewBill(${b.no})">View</button></td></tr>`).join("")
+      : `<tr><td colspan="8" class="empty">No sales in this period.</td></tr>`}</tbody></table></div>`;
+};
+function exportReportCSV(){
+  const {from,to,bills}=reportBills();
+  const rows=[["Bill","Date","Customer","Mobile","Type","Net","Paid","Balance"]]
+    .concat(bills.slice().reverse().map(b=>[b.no,b.date,b.customerName,b.mobile,b.gst?"GST":"Estimate",b.total,b.paid,b.balance]));
+  download(`sales-${from}-to-${to}.csv`, rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n"), "text/csv");
+}
+
+views.customers = (q="") => {
+  const term=q.toLowerCase();
+  const rows=db.customers.filter(c=>!term||(c.name+c.mobile+c.address).toLowerCase().includes(term));
+  return `
+  <div class="head"><div><h1>Customers</h1><p class="sub">Contacts and purchase history</p></div>
+    <button class="btn" onclick="editCustomer()">+ Add Customer</button></div>
+  <div class="toolbar" style="margin-top:0"><input class="search" placeholder="Search name, mobile or address…" value="${esc(q)}" oninput="render('customers',this.value)"></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Name</th><th>Mobile</th><th>Address</th><th class="num">Bills</th><th class="num">Total purchases</th><th class="num">Balance</th><th>Actions</th></tr></thead>
+    <tbody>${rows.length? rows.map(c=>{
+      const bs=db.bills.filter(b=>b.customerId===c.id);
+      const bal=customerBalance(c.id);
+      return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.mobile||"—")}</td><td>${esc(c.address||"—")}</td>
+      <td class="num">${bs.length}</td><td class="num">${inr(bs.reduce((s,b)=>s+num(b.total),0))}</td>
+      <td class="num">${bal>0?`<span class="pill low">${inr(bal)}</span>`:"—"}</td>
+      <td><div class="actions"><button class="btn ghost sm" onclick="editCustomer('${c.id}')">Edit</button>
+      <button class="btn ghost sm" onclick="customerHistory('${c.id}')">History</button></div></td></tr>`;}).join("")
+      : `<tr><td colspan="7" class="empty">No customers yet. They are added automatically on sales.</td></tr>`}</tbody></table></div>`;
+};
+
+views.balances = () => {
+  const list = db.customers.map(c=>({c,bal:customerBalance(c.id)})).filter(x=>x.bal>0);
+  return `
+  <div class="head"><div><h1>Customer Balances</h1><p class="sub">Customers who still owe the shop money</p></div></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Customer</th><th>Mobile</th><th class="num">Outstanding</th><th>Record payment</th></tr></thead>
+    <tbody>${list.length? list.map(({c,bal})=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.mobile||"—")}</td>
+      <td class="num"><span class="pill low">${inr(bal)}</span></td>
+      <td><div class="actions"><input type="number" id="pay_${c.id}" placeholder="Amount" style="width:120px">
+      <button class="btn sm" onclick="recordPayment('${c.id}')">Receive</button></div></td></tr>`).join("")
+      : `<tr><td colspan="4" class="empty">No outstanding balances.</td></tr>`}</tbody></table></div>`;
+};
+
+views.backup = () => `
+  <div class="head"><div><h1>Backup & Settings</h1><p class="sub">Data lives in this browser. Export regularly.</p></div></div>
+  <div class="two">
+    <div class="card"><h3>Export</h3>
+      <p class="muted">Download a full backup (JSON) or a CSV of bills.</p>
+      <div class="actions"><button class="btn" onclick="exportJSON()">Download backup (JSON)</button>
+      <button class="btn ghost" onclick="exportCSV()">Bills (CSV)</button></div></div>
+    <div class="card"><h3>Import</h3>
+      <p class="muted">Restore from a previously exported JSON file. This replaces current data.</p>
+      <input type="file" accept="application/json" onchange="importJSON(event)"></div>
+  </div>
+  <div class="card"><h3>Shop details (printed on bills)</h3>
+    <div class="grid">
+      <label>Shop name<input id="sh_name" value="${esc(db.shop.name)}"></label>
+      <label>Address<input id="sh_addr" value="${esc(db.shop.address)}"></label>
+      <label>Phone numbers<input id="sh_phone" value="${esc(db.shop.phones)}"></label>
+      <label>GSTIN<input id="sh_gstin" value="${esc(db.shop.gstin)}" placeholder="Enter shop GSTIN"></label>
+      <label>GST rate on jewellery (%)<input id="sh_gst" type="number" step="0.1" value="${db.shop.gstRate}"></label>
+      <label>Next bill number<input id="sh_next" type="number" min="1" value="${db.nextBill}"></label>
+    </div>
+    <div class="toolbar"><button class="btn" onclick="saveShop()">Save shop details</button></div></div>
+  <div class="card"><h3>Danger zone</h3><button class="btn danger" onclick="resetAll()">Erase all data</button></div>`;
+
+/* ---------- Purity dropdowns ---------- */
+const metalOpts = sel => Object.keys(METALS).map(m=>`<option ${m===sel?"selected":""}>${m}</option>`).join("");
+const purityOpts = (metal,sel) => (METALS[metal]||[]).length ? METALS[metal].map(p=>`<option ${p===sel?"selected":""}>${p}</option>`).join("") : `<option value="">—</option>`;
+function syncPurity(metalSel, puritySel){ puritySel.innerHTML = purityOpts(metalSel.value); }
+
+/* ---------- Render & navigation ---------- */
+let current = "dashboard";
+function render(page, arg){
+  current = page;
+  const navKey = page==="supplier" ? "suppliers" : page;
+  document.querySelectorAll("#tabs .tabbtn").forEach(b=>b.classList.toggle("active", b.dataset.p===navKey));
+  $("#view").innerHTML = views[page](arg);
+  if(page==="sales"){ lines=[]; selCust=null; addLine(); }
+  if(page==="purchases"){ purchaseBack=null; purchasePreview(); }
+  window.scrollTo({top:0});
+}
+$("#view").addEventListener("click", e=>{ const g=e.target.closest("[data-go]"); if(g) render(g.dataset.go); });
+
+/* ---------- Stock ---------- */
+function editItem(id){
+  const it = id ? db.items.find(i=>i.id===id) : {sku:"",name:"",metal:"Gold",purity:"22K",weight:"",pcs:1};
+  openModal(`<h2>${id?"Edit":"Add"} item</h2><div class="grid">
+    <label>Item code / number<input id="f_sku" value="${esc(id?it.sku:"")}" placeholder="Type your own, or leave blank for ${String(db.nextSku).padStart(3,"0")}"></label>
+    <label>Item name<input id="f_name" value="${esc(it.name)}"></label>
+    <label>Metal<select id="f_metal" onchange="syncPurity(this,$('#f_purity'))">${metalOpts(it.metal)}</select></label>
+    <label>Purity<select id="f_purity">${purityOpts(it.metal,it.purity)}</select></label>
+    <label>Weight per pc (g)<input id="f_weight" type="number" step="0.001" value="${it.weight}"></label>
+    <label>Pcs (quantity)<input id="f_pcs" type="number" min="0" value="${it.pcs}"></label>
+  </div><div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveItem('${id||""}')">Save</button></div>`);
+}
+function saveItem(id){
+  const data = {
+    sku:$("#f_sku").value.trim(), name:$("#f_name").value.trim(), metal:$("#f_metal").value,
+    purity:$("#f_purity").value, weight:num($("#f_weight").value), pcs:num($("#f_pcs").value),
+  };
+  if(!data.name){ toast("Item name is required"); return; }
+  data.totalWt = rd3(data.weight*data.pcs);
+  const auto = !data.sku;
+  if(auto) data.sku = String(db.nextSku).padStart(3,"0");
+  if(db.items.some(i=>i.sku.toLowerCase()===data.sku.toLowerCase() && i.id!==id)){ toast(`Code "${data.sku}" is already used`); return; }
+  if(id) Object.assign(db.items.find(i=>i.id===id), data);
+  else { db.items.push({id:uid(),...data}); if(auto) db.nextSku++; }
+  save(); closeModal(); render("inventory"); toast("Item saved");
+}
+function delItem(id){ if(!confirm("Delete this item?")) return; db.items=db.items.filter(i=>i.id!==id); save(); render("inventory"); }
+
+/* ---------- Suppliers ---------- */
+function editSupplier(id){
+  const s = id ? db.suppliers.find(x=>x.id===id) : {name:"",mobile:"",address:""};
+  openModal(`<h2>${id?"Edit":"Add"} supplier</h2><div class="grid">
+    <label>Name<input id="s_name" value="${esc(s.name)}"></label>
+    <label>Mobile<input id="s_mob" value="${esc(s.mobile||"")}"></label>
+    <label>Address<input id="s_add" value="${esc(s.address||"")}"></label></div>
+    <div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveSupplier('${id||""}')">Save</button></div>`);
+}
+function saveSupplier(id){
+  const name=$("#s_name").value.trim(); if(!name){toast("Name is required");return;}
+  const data={name,mobile:$("#s_mob").value.trim(),address:$("#s_add").value.trim()};
+  if(id) Object.assign(db.suppliers.find(x=>x.id===id),data); else db.suppliers.push({id:uid(),...data});
+  save(); closeModal(); render("suppliers"); toast("Supplier saved");
+}
+
+/* ---------- Purchases ---------- */
+function suggest(kind, text){
+  const box = $(kind==="supplier" ? "#supResults" : "#itemResults");
+  const t = text.trim().toLowerCase();
+  if(!t){ box.innerHTML=""; return; }
+  const names = kind==="supplier"
+    ? db.suppliers.map(s=>s.name)
+    : [...new Set(db.items.map(i=>i.name))];
+  const hits = names.filter(n=>n.toLowerCase().includes(t)).slice(0,6);
+  box.innerHTML = hits.map(n=>`<div class="pick" onclick="chooseSuggestion('${kind}',this.textContent)">${esc(n)}</div>`).join("");
+}
+function chooseSuggestion(kind, name){
+  if(kind==="supplier"){ $("#pParty").value = name; $("#supResults").innerHTML = ""; }
+  else { $("#pItem").value = name; $("#itemResults").innerHTML = ""; pickItem(name); }
+}
+function pickItem(name){
+  const it = db.items.find(i=>i.name.toLowerCase()===name.trim().toLowerCase());
+  if(!it) return;
+  $("#pCode").value = it.sku;
+  $("#pMetal").value = it.metal;
+  syncPurity($("#pMetal"), $("#pPurity"));
+  $("#pPurity").value = it.purity;
+  purchasePreview();
+}
+function purchasePreview(){
+  const el=$("#pPrev"); if(!el) return;
+  const d=readPurchaseForm();
+  if(!d.price){ el.textContent="Enter the price per piece to see what you owe the supplier"; return; }
+  el.textContent = `${d.pcs} pc(s) × ${inr(d.price)} = ${inr(d.pcs*d.price)} owed to the supplier`;
+}
+function readPurchaseForm(){
+  return {party:$("#pParty").value.trim(), sku:$("#pCode").value.trim(), name:$("#pItem").value.trim(),
+    metal:$("#pMetal").value, purity:$("#pPurity").value, wpc:num($("#pWeight").value),
+    pcs:num($("#pPcs").value), price:num($("#pPrice").value)};
+}
+function validPurchase(d){
+  if(!d.party||!d.name||d.pcs<=0||d.wpc<=0){ toast("Supplier, item name, weight and pieces are required"); return false; }
+  if(d.price<=0){ toast("Enter the price per piece"); return false; }
+  if(d.sku && db.items.some(i=>i.sku.toLowerCase()===d.sku.toLowerCase() &&
+      !(i.name.toLowerCase()===d.name.toLowerCase() && i.metal===d.metal && i.purity===d.purity))){
+    toast(`Code "${d.sku}" is already used by another item`); return false;
+  }
+  return true;
+}
+// Adds stock, the purchase record and the supplier ledger entry (amount in rupees)
+function applyPurchase(d, id, date){
+  let sup = supplierByName(d.party);
+  if(!sup){ sup={id:uid(),name:d.party,mobile:"",address:""}; db.suppliers.push(sup); }
+  const totalWt = rd3(d.wpc*d.pcs), amount = Math.round(d.pcs*d.price*100)/100;
+  const it = db.items.find(i=>i.name.toLowerCase()===d.name.toLowerCase() && i.metal===d.metal && i.purity===d.purity);
+  let sku;
+  if(it){ it.totalWt = rd3(itemTotalWt(it) + totalWt); it.pcs += d.pcs; it.weight = it.pcs ? rd3(it.totalWt/it.pcs) : it.weight; sku=it.sku; }
+  else {
+    sku = d.sku || String(db.nextSku).padStart(3,"0");
+    if(!d.sku) db.nextSku++;
+    db.items.push({id:uid(),sku,name:d.name,metal:d.metal,purity:d.purity,weight:rd3(d.wpc),pcs:d.pcs,totalWt});
+  }
+  db.purchases.push({id,date,supplierId:sup.id,party:sup.name,sku,name:d.name,metal:d.metal,purity:d.purity,
+    weight:totalWt,wpc:d.wpc,pcs:d.pcs,price:d.price,amount});
+  db.ledger.push({id:uid(),purchaseId:id,supplierId:sup.id,date,type:"purchase",amt:amount,
+    desc:`${d.name} · ${pl(d.metal,d.purity)} · ${d.pcs} pc × ${inr(d.price)}`});
+}
+function removePurchaseEffects(p){
+  const it = db.items.find(i=>i.name.toLowerCase()===p.name.toLowerCase() && i.metal===p.metal && i.purity===p.purity);
+  if(it && it.pcs - p.pcs < 0) return false;
+  if(it){ it.totalWt = rd3(itemTotalWt(it) - p.weight); it.pcs -= p.pcs; if(it.pcs>0) it.weight = rd3(it.totalWt/it.pcs); }
+  db.ledger = db.ledger.filter(e=>e.purchaseId!==p.id);
+  db.purchases = db.purchases.filter(x=>x.id!==p.id);
+  return true;
+}
+function savePurchase(){
+  const d=readPurchaseForm();
+  if(!validPurchase(d)) return;
+  applyPurchase(d, uid(), today()); save(); render("purchases"); toast("Purchase recorded");
+}
+let purchaseBack = null;
+function ledgerActions(e, sid){
+  if(e.type==="purchase"){
+    if(!e.purchaseId || !db.purchases.some(p=>p.id===e.purchaseId)) return `<span class="muted">—</span>`;
+    return `<div class="actions"><button class="btn ghost sm" onclick="purchaseBack='${sid}';editPurchase('${e.purchaseId}')">Edit</button>
+      <button class="btn danger sm" onclick="purchaseBack='${sid}';deletePurchase('${e.purchaseId}')">Delete</button></div>`;
+  }
+  return `<div class="actions"><button class="btn ghost sm" onclick="editLedger('${e.id}')">Edit</button>
+    <button class="btn danger sm" onclick="deleteLedger('${e.id}')">Delete</button></div>`;
+}
+function editPurchase(id){
+  const p=db.purchases.find(x=>x.id===id); if(!p) return;
+  openModal(`<h2>Edit purchase</h2><div class="grid">
+    <label>Item code<input id="e_sku" value="${esc(p.sku||"")}"></label>
+    <label>Supplier<input id="e_party" value="${esc(p.party)}"></label>
+    <label>Item name<input id="e_name" value="${esc(p.name)}"></label>
+    <label>Metal<select id="e_metal" onchange="syncPurity(this,$('#e_purity'))">${metalOpts(p.metal)}</select></label>
+    <label>Purity<select id="e_purity">${purityOpts(p.metal,p.purity)}</select></label>
+    <label>Weight of one item (g)<input id="e_wpc" type="number" step="0.001" value="${p.wpc}"></label>
+    <label>Pieces<input id="e_pcs" type="number" min="1" value="${p.pcs}"></label>
+    <label>Price per piece (₹)<input id="e_price" type="number" step="0.01" value="${p.price}"></label>
+  </div><div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="updatePurchase('${id}')">Save changes</button></div>`);
+}
+function updatePurchase(id){
+  const old=db.purchases.find(x=>x.id===id); if(!old) return;
+  const d={sku:$("#e_sku").value.trim(), party:$("#e_party").value.trim(), name:$("#e_name").value.trim(),
+    metal:$("#e_metal").value, purity:$("#e_purity").value, wpc:num($("#e_wpc").value),
+    pcs:num($("#e_pcs").value), price:num($("#e_price").value)};
+  if(!validPurchase(d)) return;
+  if(!removePurchaseEffects(old)){ toast("Cannot edit: some of these pieces were already sold"); return; }
+  applyPurchase(d, id, old.date); save(); closeModal(); const back=purchaseBack; purchaseBack=null; render(back?"supplier":"purchases", back); toast("Purchase updated");
+}
+function deletePurchase(id){
+  const p=db.purchases.find(x=>x.id===id); if(!p) return;
+  if(!confirm(`Delete this purchase of ${p.name} from ${p.party}? Stock and the amount owed will be reversed.`)) return;
+  if(!removePurchaseEffects(p)){ toast("Cannot delete: some of these pieces were already sold"); return; }
+  save(); const back=purchaseBack; purchaseBack=null; render(back?"supplier":"purchases", back); toast("Purchase deleted");
+}
+
+/* ---------- Supplier payments ---------- */
+function saveCash(sid){
+  const amt=num($("#cashAmt").value);
+  if(amt<=0){ toast("Enter the amount"); return; }
+  db.ledger.push({id:uid(),supplierId:sid,date:today(),type:"cash",amt:-amt,desc:`Cash ${inr(amt)} paid`});
+  save(); render("supplier",sid); toast("Cash payment recorded");
+}
+function editLedger(id){
+  const e=db.ledger.find(x=>x.id===id); if(!e) return;
+  openModal(`<h2>Edit cash payment</h2>
+    <div class="grid"><label>Amount paid (₹)<input id="l_val" type="number" step="1" min="0" value="${-e.amt}"></label></div>
+    <div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveLedgerEdit('${id}')">Save changes</button></div>`);
+}
+function saveLedgerEdit(id){
+  const e=db.ledger.find(x=>x.id===id); if(!e) return;
+  const v=num($("#l_val").value);
+  if(v<=0){ toast("Enter a value greater than zero"); return; }
+  Object.assign(e,{amt:-v, desc:`Cash ${inr(v)} paid`});
+  save(); closeModal(); render("supplier",e.supplierId); toast("Entry updated");
+}
+function deleteLedger(id){
+  const e=db.ledger.find(x=>x.id===id); if(!e) return;
+  if(!confirm("Delete this entry? The supplier balance will be recalculated.")) return;
+  db.ledger=db.ledger.filter(x=>x.id!==id);
+  save(); render("supplier",e.supplierId); toast("Entry deleted");
+}
+
+/* ---------- Sales ---------- */
+let lines=[];
+let selCust=null;
+function lineCalc(l){
+  const it=db.items.find(x=>x.id===l.itemId); if(!it) return null;
+  const rate=num(l.rate), pcs=num(l.pcs), weight=num(it.weight), mk=num(l.mk);
+  const metalValue = rate ? weight*pcs*rate : null;
+  const making = metalValue==null ? null : metalValue*mk/100;
+  const final = metalValue==null ? null : metalValue+making;
+  return {it, rate, weight, pcs, mk, metalValue, making, final};
+}
+function itemOptions(sel){
+  return `<option value="">— select item —</option>` + db.items.map(i=>
+    `<option value="${i.id}" ${i.id===sel?"selected":""} ${i.pcs<=0?"disabled":""}>#${esc(i.sku)} · ${esc(i.name)} (${i.pcs} in stock)</option>`).join("");
+}
+function addLine(){ lines.push({itemId:"",pcs:1,rate:0,mk:0}); drawLines(); }
+function drawLines(){
+  $("#lines tbody").innerHTML = lines.map((l,i)=>{
+    const c=lineCalc(l);
+    return `<tr>
+    <td><select onchange="setLine(${i},'itemId',this.value)" style="width:100%">${itemOptions(l.itemId)}</select></td>
+    <td class="num">${c ? c.weight.toFixed(3) : "—"}</td>
+    <td class="num"><input type="number" min="0" step="0.01" value="${l.rate||""}" placeholder="₹ / g" onchange="setLine(${i},'rate',this.value)" style="width:110px;text-align:right"></td>
+    <td class="num"><input type="number" min="1" value="${l.pcs}" onchange="setLine(${i},'pcs',this.value)" style="width:70px;text-align:right"></td>
+    <td class="num">${!c || c.metalValue==null ? "—" : inr(c.metalValue)}</td>
+    <td class="num"><input type="number" min="0" step="0.1" value="${l.mk||""}" placeholder="%" onchange="setLine(${i},'mk',this.value)" style="width:80px;text-align:right"></td>
+    <td class="num">${!c || c.making==null ? "—" : inr(c.making)}</td>
+    <td class="num">${!c || c.final==null ? "—" : `<b>${inr(c.final)}</b>`}</td>
+    <td><button class="btn danger sm" onclick="lines.splice(${i},1);drawLines()">✕</button></td></tr>`;
+  }).join("");
+  calcBalance();
+}
+function setLine(i,k,v){
+  const l=lines[i]; l[k] = k==="itemId" ? v : num(v);
+  if(k==="itemId" && !l.pcs) l.pcs=1;
+  drawLines();
+}
+// GST (CGST + SGST, half the rate each) applies to gold value + making + stone/other charges.
+function billSummary(ls, stone, hallmark, withGst){
+  const goldMaking = ls.reduce((s,l)=>s+num(l.amount),0);
+  const taxable = goldMaking + num(stone);
+  const half = withGst ? num(db.shop.gstRate)/2 : 0;
+  const cgst = Math.round(taxable*half)/100;
+  const sgst = cgst;
+  const net = Math.round(goldMaking + num(stone) + num(hallmark) + cgst + sgst);
+  return {goldMaking, stone:num(stone), hallmark:num(hallmark), taxable, cgst, sgst, net};
+}
+function draftSummary(){
+  const ls = lines.filter(l=>l.itemId).map(l=>lineCalc(l)).filter(Boolean);
+  const metal = ls.reduce((s,c)=>s+(c.metalValue??0),0);
+  const making = ls.reduce((s,c)=>s+(c.making??0),0);
+  const sum = billSummary(ls.map(c=>({amount:c.final??0})), $("#stone")?.value, $("#hallmark")?.value, true);
+  return {metal, making, ...sum, paid: num($("#paid")?.value)};
+}
+function calcBalance(){
+  if(!$("#netTotal")) return;
+  const d=draftSummary();
+  $("#metalTotal").textContent=inr(d.metal);
+  $("#makingTotal").textContent=inr(d.making);
+  $("#goldTotal").textContent=inr(d.goldMaking);
+  $("#gstTotal").textContent = `${inr(d.cgst)} + ${inr(d.sgst)}`;
+  $("#netTotal").textContent=inr(d.net);
+  $("#balance").textContent=inr(Math.max(0,d.net-d.paid));
+}
+function searchCustomers(q){
+  const t=q.trim().toLowerCase(), box=$("#custResults");
+  if(!t){ box.innerHTML=""; return; }
+  const hits=db.customers.filter(c=>(c.name+" "+c.mobile).toLowerCase().includes(t)).slice(0,6);
+  box.innerHTML = hits.map(c=>`<div class="pick" onclick="pickCustomer('${c.id}')"><b>${esc(c.name)}</b> <span class="muted">${esc(c.mobile||"")}</span></div>`).join("")
+    + `<div class="pick" onclick="newCustomerFromSearch()">+ Add "${esc(q.trim())}" as a new customer</div>`;
+}
+function pickCustomer(id){
+  const c=db.customers.find(x=>x.id===id); selCust=id;
+  $("#cName").value=c.name; $("#cMob").value=c.mobile||""; $("#cAdd").value=c.address||"";
+  $("#cSearch").value=c.name; $("#custResults").innerHTML="";
+}
+function newCustomerFromSearch(){
+  selCust=null;
+  $("#cName").value=$("#cSearch").value.trim(); $("#cMob").value=""; $("#cAdd").value="";
+  $("#custResults").innerHTML="";
+}
+function saveBill(){
+  const name=$("#cName").value.trim(), mobile=$("#cMob").value.trim(), address=$("#cAdd").value.trim();
+  const valid=lines.filter(l=>l.itemId);
+  if(!name){ toast("Enter customer name"); return; }
+  if(!valid.length){ toast("Add at least one item"); return; }
+  if(!db.shop.gstin.trim()){ toast("Enter the shop GSTIN under Backup > Shop details"); return; }
+  for(const l of valid){
+    const c=lineCalc(l);
+    if(c.pcs>c.it.pcs){ toast(`Only ${c.it.pcs} pc(s) of ${c.it.name} in stock`); return; }
+    if(!c.rate){ toast(`Enter the rate per gram for ${c.it.name}`); return; }
+    if(c.mk<0){ toast(`Making % for ${c.it.name} cannot be negative`); return; }
+  }
+  let cust = selCust ? db.customers.find(x=>x.id===selCust)
+    : db.customers.find(x=>mobile ? x.mobile===mobile : x.name===name);
+  if(!cust){ cust={id:uid(),name,mobile,address}; db.customers.push(cust); }
+  const billLines = valid.map(l=>{
+    const c=lineCalc(l), it=c.it;
+    it.totalWt = rd3(itemTotalWt(it) - c.pcs*c.weight); it.pcs -= c.pcs;
+    return {sku:it.sku, name:it.name, metal:it.metal, purity:it.purity, weight:c.weight, pcs:c.pcs,
+      rate:c.rate, mk:c.mk, metalValue:rd3(c.metalValue), making:rd3(c.making), amount:rd3(c.final)};
+  });
+  const s = billSummary(billLines, $("#stone").value, $("#hallmark").value, true);
+  const paid = Math.min(num($("#paid").value), s.net);
+  const bill={no:db.nextBill++, date:today(), customerId:cust.id, customerName:name, mobile, address,
+    lines:billLines, gst:true, gstRate:num(db.shop.gstRate), gstin:db.shop.gstin,
+    stone:s.stone, hallmark:s.hallmark, goldMaking:s.goldMaking, taxable:s.taxable, cgst:s.cgst, sgst:s.sgst,
+    total:s.net, paid, balance:s.net-paid};
+  db.bills.push(bill); save();
+  toast(`Bill #${bill.no} saved`);
+  viewBill(bill.no);
+  render("sales");
+}
+
+/* ---------- Bill printing ---------- */
+const BILL_CSS = `
+.bill{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:12px;width:100%}
+.bill .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:8px;gap:16px}
+.bill .shop h2{margin:0 0 4px;font-size:22px}
+.bill .title{font-weight:700;font-size:15px;text-align:right}
+.bill .meta{display:flex;justify-content:space-between;margin:10px 0;gap:20px}
+.bill .r{text-align:right}
+.bill table{width:100%;border-collapse:collapse;margin-top:8px}
+.bill th,.bill td{border:1px solid #888;padding:5px 6px}
+.bill th{background:#f2f2f2;text-align:left}
+.bill .btot{margin-left:auto;width:55%;margin-top:10px}
+.bill .btot div{display:flex;justify-content:space-between;padding:3px 0}
+.bill .net{font-weight:700;font-size:14px;border-top:1px solid #111;border-bottom:1px solid #111}
+.bill .sign{display:flex;justify-content:space-between;margin-top:50px}
+.bill .bnote{text-align:center;margin-top:20px;font-size:11px;color:#444}
+@page{size:A4;margin:12mm}
+`;
+function billInner(b){
+  const sh=db.shop, gst=!!b.gst;
+  const rows = b.lines.map((l,i)=>{
+    const mk = num(l.metalValue) ? num(l.making)/num(l.metalValue)*100 : 0;
+    return `<tr><td>${i+1}</td><td>${esc(l.name)}</td><td>${esc(l.metal==="Silver"?"Silver":l.purity)}</td>
+      <td class="r">${l.pcs}</td><td class="r">${(num(l.weight)*num(l.pcs)).toFixed(3)}</td>
+      <td class="r">${l.rate?inr(l.rate):"—"}</td><td class="r">${mk.toFixed(2)}</td>
+      <td class="r">${inr(num(l.making))}</td><td class="r">${inr(num(l.amount))}</td></tr>`;
+  }).join("");
+  return `<div class="bill">
+    <div class="top">
+      <div class="shop"><h2>${esc(sh.name)}</h2><div>${esc(sh.address)}</div><div>${esc(sh.phones)}</div>
+        ${gst ? `<div><b>GSTIN:</b> ${esc(b.gstin)}</div>` : ""}</div>
+      <div class="title">${gst ? "TAX INVOICE" : "ESTIMATE SLIP"}</div>
+    </div>
+    <div class="meta">
+      <div><b>Bill No.</b> ${b.no} &nbsp; <b>Date</b> ${fmtDate(b.date)}<br>
+        <b>Customer</b> ${esc(b.customerName)} &nbsp; <b>Phone</b> ${esc(b.mobile)}
+        ${b.address ? `<br><b>Address</b> ${esc(b.address)}` : ""}</div>
+      <div></div>
+    </div>
+    <table><thead><tr><th>#</th><th>Item</th><th>Purity</th><th class="r">Pcs</th><th class="r">Net wt (g)</th>
+      <th class="r">Rate / g</th><th class="r">Making %</th><th class="r">Making ₹</th><th class="r">Amount (₹)</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    <div class="btot">
+      <div><span>Gold value + making</span><span>${inr(b.goldMaking)}</span></div>
+      <div><span>Stone / other charges</span><span>${inr(b.stone)}</span></div>
+      <div><span>Hallmark (HUID)</span><span>${inr(b.hallmark)}</span></div>
+      ${gst ? `<div><span>Taxable value</span><span>${inr(b.taxable)}</span></div>
+        <div><span>CGST @ ${b.gstRate/2}%</span><span>${inr(b.cgst)}</span></div>
+        <div><span>SGST @ ${b.gstRate/2}%</span><span>${inr(b.sgst)}</span></div>` : ""}
+      <div class="net"><span>NET PAYABLE</span><span>${inr(b.total)}</span></div>
+      <div><span>Advance / paid now</span><span>${inr(b.paid)}</span></div>
+      <div class="net"><span>BALANCE DUE</span><span>${inr(b.balance)}</span></div>
+    </div>
+    <div style="margin-top:14px">Payment: UPI / Cash / Card</div>
+    <div class="bnote">All jewellery BIS hallmarked (HUID). Thank you for your business!</div>
+    <div class="sign"><span>Customer signature</span><span>For ${esc(sh.name)}</span></div>
+  </div>`;
+}
+function viewBill(no){
+  const b=db.bills.find(x=>x.no===no);
+  openModal(`<style>${BILL_CSS}</style>${billInner(b)}
+    <div class="foot"><button class="btn ghost" onclick="printBill(${no})">Download as PDF (A4)</button><button class="btn" onclick="closeModal()">Close</button></div>`);
+}
+// Opens the bill on its own A4 page; choose "Save as PDF" in the print dialog to download it.
+function printBill(no){
+  const b=db.bills.find(x=>x.no===no);
+  const w=window.open("","_blank");
+  if(!w){ toast("Allow pop-ups to download the bill"); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${b.gst?"Tax Invoice":"Estimate"} ${b.no}</title><style>${BILL_CSS}</style></head><body>${billInner(b)}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),300);
+}
+
+/* ---------- Shop settings ---------- */
+function saveShop(){
+  const next = Math.floor(num($("#sh_next").value));
+  const maxNo = db.bills.reduce((m,b)=>Math.max(m,b.no),0);
+  if(next<=maxNo){ toast(`Next bill number must be above ${maxNo}`); return; }
+  db.shop = { name:$("#sh_name").value.trim(), address:$("#sh_addr").value.trim(), phones:$("#sh_phone").value.trim(),
+    gstin:$("#sh_gstin").value.trim().toUpperCase(), gstRate:num($("#sh_gst").value) };
+  db.nextBill = next; save(); render("backup"); toast("Shop details saved");
+}
+function customerHistory(id){
+  const c=db.customers.find(x=>x.id===id), bs=db.bills.filter(b=>b.customerId===id);
+  openModal(`<h2>${esc(c.name)}</h2><p class="muted">${esc(c.mobile)} · ${esc(c.address)}</p>
+    ${bs.length? `<table><thead><tr><th>Bill</th><th>Date</th><th class="num">Total</th><th class="num">Balance</th></tr></thead><tbody>
+    ${bs.map(b=>`<tr><td>#${b.no}</td><td>${fmtDate(b.date)}</td><td class="num">${inr(b.total)}</td><td class="num">${inr(b.balance)}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="muted">No purchases yet.</p>`}
+    <p><b>Outstanding:</b> ${inr(customerBalance(id))}</p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Close</button></div>`);
+}
+function editCustomer(id){
+  const c = id ? db.customers.find(x=>x.id===id) : {name:"",mobile:"",address:""};
+  openModal(`<h2>${id?"Edit":"Add"} customer</h2><div class="grid">
+    <label>Name<input id="c_name" value="${esc(c.name)}"></label>
+    <label>Mobile<input id="c_mob" value="${esc(c.mobile)}"></label>
+    <label>Address<input id="c_add" value="${esc(c.address)}"></label></div>
+    <div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveCustomer('${id||""}')">Save</button></div>`);
+}
+function saveCustomer(id){
+  const name=$("#c_name").value.trim(); if(!name){toast("Name is required");return;}
+  const data={name,mobile:$("#c_mob").value.trim(),address:$("#c_add").value.trim()};
+  if(id) Object.assign(db.customers.find(x=>x.id===id),data); else db.customers.push({id:uid(),...data});
+  save(); closeModal(); render("customers"); toast("Customer saved");
+}
+function recordPayment(cid){
+  const amt=num($("#pay_"+cid).value);
+  if(amt<=0){ toast("Enter an amount"); return; }
+  db.payments.push({id:uid(),customerId:cid,amount:Math.min(amt,customerBalance(cid)),date:today()});
+  save(); render("balances"); toast("Payment recorded");
+}
+
+/* ---------- Backup ---------- */
+function download(name,text,type){
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click();
+}
+function exportJSON(){ download(`gupta-backup-${today()}.json`, JSON.stringify(db,null,2), "application/json"); }
+function exportCSV(){
+  const rows=[["Bill","Date","Customer","Mobile","Total","Paid","Balance"]].concat(db.bills.map(b=>[b.no,b.date,b.customerName,b.mobile,b.total,b.paid,b.balance]));
+  download(`bills-${today()}.csv`, rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n"), "text/csv");
+}
+function importJSON(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ db={...structuredClone(defaults),...JSON.parse(r.result)}; save(); render("dashboard"); toast("Data restored"); }
+    catch{ toast("Invalid backup file"); } };
+  r.readAsText(f);
+}
+function resetAll(){ if(confirm("Erase ALL data? Export a backup first.")){ db=structuredClone(defaults); save(); render("dashboard"); } }
+
+/* ---------- Start ---------- */
+render("dashboard");
+</script>
+</body>
+</html>
